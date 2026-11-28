@@ -95,7 +95,10 @@ class EventService(
 
         val event = eventMapper.toDomain(persistedEvent)
 
-        val updatedEvent = event.updatePayload(mappedPayload)
+        val updatedEvent = event.updatePayload(
+            payload = mappedPayload,
+            eventTime = request.eventTime
+        )
 
         val updatedPersistedEvent = eventMapper.toEntity(persistedEvent.baby, updatedEvent)
 
@@ -103,7 +106,7 @@ class EventService(
 
         val savedDomain = eventMapper.toDomain(savedEntity)
 
-        sendMessageToTopic(babyId, eventId, persistedEvent, OperationType.UPDATE)
+        sendMessageToTopic(babyId, eventId, savedEntity, OperationType.UPDATE)
         return eventMapper.toEventResponseDto(savedDomain)
     }
 
@@ -153,8 +156,6 @@ class EventService(
         persistedEvent: EventEntity,
         operationType: OperationType
     ) {
-        val currentDate = Instant.now()
-
         kafkaProducerService.send(
             kafkaProperties.topics.babyEvents,
             eventId,
@@ -165,7 +166,8 @@ class EventService(
                 eventType = persistedEvent.eventType,
                 operationType = operationType,
                 payload = persistedEvent.payload,
-                createdAt = currentDate
+                eventTime = persistedEvent.eventTime,
+                createdAt = Instant.now()
             )
         )
     }

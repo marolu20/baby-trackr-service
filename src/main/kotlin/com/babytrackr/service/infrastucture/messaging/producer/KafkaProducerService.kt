@@ -21,13 +21,20 @@ class KafkaProducerService(
             .whenComplete {
                     result, exception ->
                 if (exception == null) {
-                    logger.info("Message successfully sent to topic ${result?.recordMetadata?.topic()} at the offset ${result?.recordMetadata?.offset()}")
+                    logger.info(
+                    "Successfully published ${value.operationType} " +
+                        "for eventId=${value.eventId} " +
+                        "to topic $topicName " +
+                        "at partition ${result.recordMetadata.partition()} " +
+                        "and offset ${result.recordMetadata.offset()}"
+                    )
                 } else {
                     logger.error(
-                        "Failed to publish message to topic ${result.recordMetadata.topic()}",
-                        topicName,
-                        exception
-                    )
+                    "Failed to publish ${value.operationType} " +
+                        "for eventId=${value.eventId} " +
+                        "to topic $topicName",
+                    exception
+                )
                 }
             }
     }
