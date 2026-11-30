@@ -23,13 +23,16 @@ data class Event(
             }
         }
 
-    fun updatePayload(payload: EventPayload): Event {
+    fun updatePayload(
+        payload: EventPayload,
+        eventTime: Instant? = null
+    ): Event {
         return this.copy(
             previousPayload = this.payload,
             payload = payload,
+            eventTime = eventTime ?: this.eventTime, // Elvis operator (?:) always returns the left operand of non-nullable type 'Instant'.
             isCorrected = true,
             modifiedOn = Instant.now()
         )
-
     }
 }
